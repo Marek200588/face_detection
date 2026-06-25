@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: .
+    container_name: yolo_webrtc_backend
+    ports:
+      - "8000:8000"
+    # Uruchamia serwer API na porcie 8000
+    command: uvicorn api.server:app --host 0.0.0.0 --port 8000
+    volumes:
+      # Mapuje Twój lokalny folder do kontenera (kod aktualizuje się na żywo bez przebudowywania)
+      - .:/app 
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  frontend:
+    build: .
+    container_name: yolo_webrtc_frontend
+    ports:
+      - "8501:8501"
+    # Uruchamia dashboard na porcie 8501
+    command: streamlit run frontend/app.py --server.address=0.0.0.0
+    volumes:
+      - .:/app
+    depends_on:
+      - backend
+    environment:
+      - API_BASE_URL=http://backend:8000
